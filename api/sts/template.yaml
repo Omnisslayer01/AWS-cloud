@@ -1,0 +1,37 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: Cloudformations template for creating role and providing a resource we will have access to.
+Parameters:
+  BucketName: 
+    Type: String
+    Default: my-first-sts-bucket
+Resources:
+  S3Bucket:
+    Type: "AWS::S3::Bucket"
+    Properties:
+      BucketName: !Ref BucketName
+  StsRole:
+    Type: 'AWS::IAM::Role'
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: 
+              AWS: "arn:aws:iam::932542905575:user/Shankar"
+              #Service:
+              #  - s3.amazonaws.com
+            Action:
+              - 'sts:AssumeRole'
+      Path: /
+      Policies:
+        - PolicyName: root
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: '*'
+                Resource: [
+                  !Sub "arn:aws:s3:::${BucketName}/*",
+                  !Sub "arn:aws:s3:::${BucketName}"
+                ]
+  

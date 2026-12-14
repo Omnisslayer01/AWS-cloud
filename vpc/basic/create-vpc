@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+
+vpcid=$(aws ec2 create-vpc --cidr-block 10.49.121.0/24 \
+--tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=my-private-vpc}]' \
+--query Vpc.VpcId \
+--output text)
+
+echo $vpcid
+
+aws ec2 modify-vpc-attribute --vpc-id $vpcid --enable-dns-hostnames Value=true
+
+
+igyid=$(aws ec2 create-internet-gateway \
+--tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=my-igw}]' \
+--output text \
+--query InternetGateway.InternetGatewayId)
+
+echo $igyid
+
+# Attach Internet-Gateway
+aws ec2 attach-internet-gateway \
+--internet-gateway-id $igyid \
+--vpc-id $vpcid
+
+
+# Creating Subnet
+subnetid1=$(aws ec2 create-subnet \
+--cidr-block=10.49.121.128/25 \
+--vpc-id=$vpcid \
+--query Subnet.SubnetId \
+--output text)
+
+echo $subnetid1
+
+aws ec2 modify-subnet-attribute --subnet-id $subnetid1 --map-public-ip-on-launch Value=true
+
+subnetid2=$(aws ec2 create-subnet \
+--cidr-block=10.49.121.0/25 \
+--vpc-id=$vpcid \
+--query Subnet.SubnetId \
+--output text)
+
+echo $subnetid2
+
+aws ec2 modify-subnet-attribute --subnet-id $subnetid2 --map-public-ip-on-launch Value=true
+
+
+
+# Getting the route table id
+routeid=$(aws ec2 describe-route-tables \
+--query RouteTables[0].RouteTableId \
+--output text)
+
+echo $routeid
+
+
+# Create a route between route table and internet gateway 
+aws ec2 create-route --route-table-id $routeid --gateway-id $igyid --destination-cidr-block 0.0.0.0/0
+
+# Associate subnet with the route table
+aws ec2 associate-route-table --route-table-id $routeid --subnet-id $subnetid1
+aws ec2 associate-route-table --route-table-id $routeid --subnet-id $subnetid2
+
