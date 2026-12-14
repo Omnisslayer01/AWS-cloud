@@ -1,0 +1,46 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Resources:
+  newUser:
+    # https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-iam-user.html#aws-resource-iam-user--seealso
+    Type: AWS::IAM::User
+    Properties:
+      ManagedPolicyArns: 
+        - "arn:aws:iam::aws:policy/ReadOnlyAccess"
+      UserName: "fousey"
+      Policies:                     #Creates an inline policy
+        - PolicyName: root
+          PolicyDocument:
+            Version: 2012-10-17
+            Statement:
+              - Sid: IamListAccess
+                Effect: Allow
+                Action:
+                - 'iam:ListRoles'
+                - 'iam:ListUsers'
+                Resource: '*' 
+          
+  #First Inline Policy
+  firstInlinePolicy:              #inline policy
+    Type: 'AWS::IAM::UserPolicy'
+    Properties:
+      PolicyName: root1
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: 'ec2:*'
+            Resource: '*'
+      UserName: !Ref newUser
+  #Second Inline Policy
+  secondInlinePolicy:              #inline policy
+    Type: 'AWS::IAM::UserPolicy'
+    Properties:
+      PolicyName: root2
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: 's3:*'
+            Resource: '*'
+      UserName: !Ref newUser
+    
