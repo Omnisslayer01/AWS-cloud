@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+aws iam attach-user-policy \
+--user-name saitama \
+--policy-arn arn:aws:iam::932542905575:policy/s3-bucket-access

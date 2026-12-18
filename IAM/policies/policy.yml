@@ -1,0 +1,18 @@
+Version: "2012-10-17"
+Statement:
+  # 1. Read the hallway directory (bucket names only)
+  - Sid: AllowListAllBuckets
+    Effect: Allow
+    Action:
+      - "s3:ListAllMyBuckets"
+    Resource: "*"
+
+  # 2. Keycard to ONLY this specific bucket
+  - Sid: AllowOnlyOneBucket
+    Effect: Allow
+    Action:
+      - "s3:ListBucket"
+      - "s3:GetObject"
+    Resource:
+      - "arn:aws:s3:::omnisslayer01-bucket"
+      - "arn:aws:s3:::omnisslayer01-bucket/*"
